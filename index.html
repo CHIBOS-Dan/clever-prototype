@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clever Offers — Investor Platform Prototype</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#F8F9FA;color:#202124;font-size:13px}
+input[type=radio]{display:none}
+
+/* Main tab system */
+#tab-flow:checked ~ .wrap #t-flow,
+#tab-seller:checked ~ .wrap #t-seller,
+#tab-agent:checked ~ .wrap #t-agent,
+#tab-investor:checked ~ .wrap #t-investor{display:block}
+.panel{display:none;padding:20px;max-width:860px;margin:0 auto}
+
+/* Main nav active */
+#tab-flow:checked ~ .wrap .mainnav label[for=tab-flow],
+#tab-seller:checked ~ .wrap .mainnav label[for=tab-seller],
+#tab-agent:checked ~ .wrap .mainnav label[for=tab-agent],
+#tab-investor:checked ~ .wrap .mainnav label[for=tab-investor]{color:#1460CC;border-bottom-color:#1460CC}
+
+/* Seller sub-steps */
+#s1:checked ~ .wrap #t-seller #ss1,
+#s2:checked ~ .wrap #t-seller #ss2,
+#s3:checked ~ .wrap #t-seller #ss3,
+#s4:checked ~ .wrap #t-seller #ss4{display:block}
+.sstep{display:none}
+
+/* Seller sub-nav active */
+#s1:checked ~ .wrap #t-seller label[for=s1],
+#s2:checked ~ .wrap #t-seller label[for=s2],
+#s3:checked ~ .wrap #t-seller label[for=s3],
+#s4:checked ~ .wrap #t-seller label[for=s4]{background:#1460CC;color:#fff;border-color:#1460CC}
+
+/* Investor sub-steps */
+#i1:checked ~ .wrap #t-investor #is1,
+#i2:checked ~ .wrap #t-investor #is2,
+#i3:checked ~ .wrap #t-investor #is3{display:block}
+.istep{display:none}
+
+/* Investor sub-nav active */
+#i1:checked ~ .wrap #t-investor label[for=i1],
+#i2:checked ~ .wrap #t-investor label[for=i2],
+#i3:checked ~ .wrap #t-investor label[for=i3]{background:#1460CC;color:#fff;border-color:#1460CC}
+
+/* Top bar */
+.topbar{background:#1460CC;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:54px;position:sticky;top:0;z-index:100}
+.logo{color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;gap:8px;letter-spacing:-.3px}
+.logo-dot{width:9px;height:9px;background:#FFD600;border-radius:50%}
+.topbadge{background:rgba(255,255,255,.18);color:#fff;font-size:11px;padding:4px 12px;border-radius:14px;font-weight:500}
+
+/* Main nav */
+.mainnav{background:#fff;border-bottom:1px solid #E8EAED;display:flex;padding:0 24px;gap:2px;position:sticky;top:54px;z-index:99;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.mainnav label{padding:13px 18px;font-size:13px;font-weight:500;color:#80868B;cursor:pointer;border-bottom:2.5px solid transparent;white-space:nowrap;display:block;transition:all .15s;user-select:none}
+.mainnav label:hover{color:#1460CC}
+
+/* Sub nav */
+.subnav{display:flex;gap:7px;margin-bottom:16px;flex-wrap:wrap}
+.subnav label{border-radius:20px;padding:6px 14px;font-size:12px;font-weight:500;cursor:pointer;border:1.5px solid #1460CC;background:#E8F0FD;color:#1460CC;display:inline-block;transition:all .15s;user-select:none}
+.subnav label:hover{background:#C5D9F7}
+
+/* Cards */
+.card{background:#fff;border-radius:14px;border:1px solid #E8EAED;overflow:hidden;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.cardh{padding:14px 20px;border-bottom:1px solid #E8EAED;display:flex;align-items:center;justify-content:space-between}
+.ct{font-size:14px;font-weight:600;color:#3C4043}
+.cs{font-size:11px;color:#80868B;margin-top:2px}
+.cardb{padding:18px 20px}
+
+/* Badges */
+.bdg{display:inline-flex;align-items:center;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:500}
+.b-bl{background:#E8F0FD;color:#1460CC}
+.b-gr{background:#E8F5E9;color:#2E7D32}
+.b-am{background:#FFF8E1;color:#F57F17}
+.b-gy{background:#F1F3F4;color:#80868B}
+
+/* Buttons as labels */
+label.btnp{display:block;background:#1460CC;color:#fff;border:none;border-radius:9px;padding:12px 20px;font-size:13px;font-weight:600;cursor:pointer;width:100%;text-align:center;margin-top:10px;transition:background .15s;user-select:none}
+label.btnp:hover{background:#0D47A1}
+label.btns{display:block;background:#E8F0FD;color:#1460CC;border:1.5px solid #1460CC;border-radius:9px;padding:11px 20px;font-size:13px;font-weight:500;cursor:pointer;width:100%;text-align:center;margin-top:8px;transition:background .15s;user-select:none}
+label.btns:hover{background:#C5D9F7}
+
+/* Step indicator */
+.stepr{display:flex;align-items:center;margin-bottom:20px}
+.stp{width:27px;height:27px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
+.stp.dn{background:#2E7D32;color:#fff}
+.stp.ac{background:#1460CC;color:#fff}
+.stp.pd{background:#E8EAED;color:#80868B}
+.stpl{flex:1;height:2px;background:#E8EAED}
+.stpl.dn{background:#2E7D32}
+
+/* Form elements */
+.fg{margin-bottom:12px}
+.fl{font-size:11px;font-weight:500;color:#80868B;margin-bottom:5px;display:block}
+.fpre{background:#F8F9FA;border:1.5px solid #E8EAED;border-radius:8px;padding:9px 12px;color:#5F6368;font-size:12px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* Timeline pills */
+.tprow{display:flex;gap:8px;margin-bottom:14px}
+.tp{flex:1;border:1.5px solid #E8EAED;border-radius:9px;padding:9px;text-align:center;background:#F8F9FA}
+.tp.on{border-color:#1460CC;background:#E8F0FD}
+.tpl{font-size:12px;font-weight:600;color:#3C4043}
+.tp.on .tpl,.tp.on .tps{color:#1460CC}
+.tps{font-size:10px;color:#80868B;margin-top:2px}
+
+/* Alert */
+.alrt{background:#E8F0FD;border-left:3px solid #1460CC;border-radius:0 9px 9px 0;padding:10px 14px;margin-bottom:16px}
+.alrt p{font-size:11px;color:#0D47A1;line-height:1.6}
+
+/* Section label */
+.slbl{font-size:10px;font-weight:600;color:#80868B;text-transform:uppercase;letter-spacing:.06em;margin:16px 0 10px}
+
+/* Home summary */
+.hsum{background:#F8F9FA;border-radius:11px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+
+/* MATRIX */
+.mwrap{border:2px solid #1460CC;border-radius:12px;overflow:hidden;margin-bottom:14px}
+.mhead{background:#1460CC;display:grid;grid-template-columns:1.8fr 1fr 1fr 1fr 1fr}
+.mhc{padding:10px 8px;font-size:10px;font-weight:600;color:#fff;text-align:center}
+.mhc:first-child{text-align:left;padding-left:14px}
+.mrow{display:grid;grid-template-columns:1.8fr 1fr 1fr 1fr 1fr;border-top:1px solid #F1F3F4}
+.mrow.hl{background:#EEF4FF;border-top:none}
+.mc{padding:11px 8px;font-size:11px;color:#3C4043;text-align:center;display:flex;align-items:center;justify-content:center}
+.mc:first-child{text-align:left;justify-content:flex-start;padding-left:14px}
+.mc.gd{color:#2E7D32;font-weight:500}
+.mc.lw{color:#80868B}
+.oname{font-size:12px;font-weight:600;color:#202124;line-height:1.3}
+.oname.bl{color:#1460CC}
+.dots{display:flex;gap:2px;justify-content:center;margin-top:4px}
+.dot{width:7px;height:7px;border-radius:50%}
+.df{background:#2E7D32}.dp{background:#F57F17}.de{background:#E8EAED}
+
+/* Offer cards */
+.oc-wrap{border:1.5px solid #E8EAED;border-radius:11px;padding:12px 14px;margin-bottom:8px;background:#fff;transition:all .15s}
+.oc-wrap:hover{border-color:#1460CC;background:#E8F0FD}
+.oc-ft{border:2px solid #1460CC;background:#E8F0FD}
+.oa{font-size:19px;font-weight:700;color:#202124}
+.od{font-size:11px;color:#80868B;margin-top:2px}
+
+/* Stats grid */
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stt{background:#F8F9FA;border-radius:11px;padding:12px 14px}
+.stv{font-size:22px;font-weight:700}
+.stv.bl{color:#1460CC}.stv.gr{color:#2E7D32}
+.stl{font-size:10px;color:#80868B;margin-top:2px}
+
+/* Checklist */
+.cklist{display:flex;flex-direction:column;gap:9px;margin-bottom:16px}
+.cki{display:flex;align-items:center;gap:10px;font-size:12px}
+.ckb{width:18px;height:18px;border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px}
+.ckb.dn{background:#2E7D32;color:#fff}
+.ckb.em{border:1.5px solid #DADCE0;background:#F8F9FA}
+.ckl.dn{color:#80868B;text-decoration:line-through}
+
+/* Investor rows */
+.invrow{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid #F1F3F4}
+.invrow:last-child{border-bottom:none}
+.inva{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
+.invn{font-size:13px;font-weight:500;color:#202124}
+.invs{font-size:11px;color:#80868B}
+.invamt{font-size:15px;font-weight:700;color:#202124}
+.g2btn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+
+/* Match bars */
+.mr{margin-bottom:10px}
+.mlbl{display:flex;justify-content:space-between;font-size:11px;color:#80868B;margin-bottom:4px}
+.mtrk{background:#F1F3F4;border-radius:4px;height:6px;overflow:hidden}
+.mfil{height:100%;border-radius:4px;background:#2E7D32}
+
+/* Buy box tags */
+.bbtag{display:inline-flex;background:#F1F3F4;color:#3C4043;border-radius:6px;padding:4px 9px;font-size:11px;font-weight:500;margin:2px}
+
+/* Photo thumbnails */
+.prow{display:flex;gap:6px;margin-bottom:14px}
+.pth{width:72px;height:54px;background:#E8EAED;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#80868B}
+.pmo{width:54px;height:54px;background:#F1F3F4;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#80868B}
+
+/* Summary box */
+.sbox{background:#F8F9FA;border-radius:11px;padding:14px 16px;margin-bottom:16px}
+.srow{display:flex;justify-content:space-between;padding:5px 0;font-size:12px;border-bottom:1px solid #F1F3F4}
+.srow:last-child{border-bottom:none;font-weight:600;padding-top:10px;margin-top:4px}
+.sk{color:#80868B}.sv{color:#202124}.sv.gr{color:#2E7D32;font-size:15px}
+
+/* Timeline */
+.tli{display:flex;gap:12px;margin-bottom:12px}
+.tld{width:10px;height:10px;border-radius:50%;margin-top:3px;flex-shrink:0}
+.tlt{font-size:13px;font-weight:500}.tls{font-size:11px;color:#80868B;margin-top:2px}
+
+/* Intro banner */
+.intro{background:#fff;border-bottom:1px solid #E8EAED;padding:12px 24px;font-size:11px;color:#80868B;text-align:center}
+.intro strong{color:#1460CC}
+</style>
+</head>
+<body>
+
+<!-- Radio inputs at root -->
+<input type="radio" name="main" id="tab-flow" checked>
+<input type="radio" name="main" id="tab-seller">
+<input type="radio" name="main" id="tab-agent">
+<input type="radio" name="main" id="tab-investor">
+<input type="radio" name="seller" id="s1" checked>
+<input type="radio" name="seller" id="s2">
+<input type="radio" name="seller" id="s3">
+<input type="radio" name="seller" id="s4">
+<input type="radio" name="investor" id="i1" checked>
+<input type="radio" name="investor" id="i2">
+<input type="radio" name="investor" id="i3">
+
+<div class="wrap">
+
+<div class="topbar">
+  <div class="logo"><div class="logo-dot"></div>Clever Offers</div>
+  <div class="topbadge">Investor Platform — Interactive Prototype</div>
+</div>
+
+<div class="intro">
+  <strong>Dan Durning</strong> · Lead PM Candidate · April 2026 &nbsp;|&nbsp; Click the tabs below to explore the full three-sided marketplace experience
+</div>
+
+<div class="mainnav">
+  <label for="tab-flow">System flow</label>
+  <label for="tab-seller">Seller experience</label>
+  <label for="tab-agent">Agent dashboard</label>
+  <label for="tab-investor">Investor portal</label>
+</div>
+
+<!-- ═══ FLOW ═════════════════════════════════════════ -->
+<div class="panel" id="t-flow">
+  <div class="card">
+    <div class="cardh">
+      <div><div class="ct">How the Investor Platform works</div><div class="cs">Three users · one system · end to end · click other tabs to explore each experience</div></div>
+    </div>
+    <div style="padding:16px 20px">
+      <div style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:16px">
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#80868B"><div style="width:10px;height:10px;border-radius:50%;background:#1460CC"></div>Seller</div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#80868B"><div style="width:10px;height:10px;border-radius:50%;background:#2E7D32"></div>Agent</div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#80868B"><div style="width:10px;height:10px;border-radius:50%;background:#F57F17"></div>Investor</div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#80868B"><div style="width:10px;height:10px;border-radius:50%;background:#80868B"></div>Clever Offers / Disposition Manager</div>
+      </div>
+      <svg width="100%" viewBox="0 0 820 510" xmlns="http://www.w3.org/2000/svg" style="font-family:system-ui,sans-serif">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#80868B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+          <marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#1460CC" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+        </defs>
+        <!-- Seller -->
+        <rect x="10" y="30" width="120" height="56" rx="10" fill="#E8F0FD" stroke="#1460CC" stroke-width="1.5"/>
+        <text x="70" y="52" text-anchor="middle" font-size="12" font-weight="600" fill="#1460CC">Seller</text>
+        <text x="70" y="70" text-anchor="middle" font-size="10" fill="#4A90E2">Submits home info</text>
+        <line x1="130" y1="58" x2="175" y2="58" stroke="#80868B" stroke-width="1.5" marker-end="url(#ar)"/>
+        <!-- Agent -->
+        <rect x="177" y="30" width="130" height="56" rx="10" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.5"/>
+        <text x="242" y="52" text-anchor="middle" font-size="12" font-weight="600" fill="#2E7D32">Clever agent</text>
+        <text x="242" y="70" text-anchor="middle" font-size="10" fill="#4CAF50">Builds listing package</text>
+        <line x1="307" y1="58" x2="352" y2="58" stroke="#80868B" stroke-width="1.5" marker-end="url(#ar)"/>
+        <!-- Clever engine -->
+        <rect x="354" y="18" width="152" height="80" rx="10" fill="#F8F9FA" stroke="#80868B" stroke-width="1.5"/>
+        <text x="430" y="44" text-anchor="middle" font-size="12" font-weight="600" fill="#3C4043">Clever Offers</text>
+        <text x="430" y="61" text-anchor="middle" font-size="10" fill="#80868B">Buy-box matching engine</text>
+        <text x="430" y="78" text-anchor="middle" font-size="10" fill="#80868B">Disposition Manager</text>
+        <text x="430" y="115" text-anchor="middle" font-size="10" fill="#80868B">Shops to matched investors</text>
+        <line x1="430" y1="98" x2="430" y2="128" stroke="#80868B" stroke-width="1.5" marker-end="url(#ar)"/>
+        <!-- Investors -->
+        <rect x="300" y="138" width="96" height="42" rx="8" fill="#FFF8E1" stroke="#F57F17" stroke-width="1.5"/>
+        <text x="348" y="163" text-anchor="middle" font-size="12" font-weight="600" fill="#F57F17">Investor A</text>
+        <rect x="382" y="196" width="96" height="42" rx="8" fill="#FFF8E1" stroke="#F57F17" stroke-width="1.5"/>
+        <text x="430" y="221" text-anchor="middle" font-size="12" font-weight="600" fill="#F57F17">Investor B</text>
+        <rect x="464" y="138" width="96" height="42" rx="8" fill="#FFF8E1" stroke="#F57F17" stroke-width="1.5"/>
+        <text x="512" y="163" text-anchor="middle" font-size="12" font-weight="600" fill="#F57F17">Investor C</text>
+        <line x1="348" y1="138" x2="398" y2="98" stroke="#F57F17" stroke-width="1" stroke-dasharray="4 3" opacity=".5"/>
+        <line x1="430" y1="196" x2="430" y2="98" stroke="#F57F17" stroke-width="1" stroke-dasharray="4 3" opacity=".5"/>
+        <line x1="512" y1="138" x2="460" y2="98" stroke="#F57F17" stroke-width="1" stroke-dasharray="4 3" opacity=".5"/>
+        <!-- Offers returned -->
+        <text x="430" y="260" text-anchor="middle" font-size="10" fill="#80868B">Offers returned via Disposition Manager within 48hrs</text>
+        <line x1="348" y1="246" x2="318" y2="310" stroke="#80868B" stroke-width="1.5" marker-end="url(#ar)"/>
+        <line x1="430" y1="238" x2="392" y2="310" stroke="#80868B" stroke-width="1.5" marker-end="url(#ar)"/>
+        <line x1="512" y1="246" x2="455" y2="310" stroke="#80868B" stroke-width="1.5" marker-end="url(#ar)"/>
+        <!-- Agent reviews -->
+        <rect x="285" y="312" width="150" height="54" rx="10" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.5"/>
+        <text x="360" y="334" text-anchor="middle" font-size="12" font-weight="600" fill="#2E7D32">Agent reviews</text>
+        <text x="360" y="352" text-anchor="middle" font-size="10" fill="#4CAF50">Curates + presents offers</text>
+        <line x1="360" y1="366" x2="360" y2="398" stroke="#80868B" stroke-width="1.5" marker-end="url(#ar)"/>
+        <!-- Seller decides -->
+        <rect x="285" y="400" width="150" height="54" rx="10" fill="#E8F0FD" stroke="#1460CC" stroke-width="1.5"/>
+        <text x="360" y="422" text-anchor="middle" font-size="12" font-weight="600" fill="#1460CC">Seller</text>
+        <text x="360" y="440" text-anchor="middle" font-size="10" fill="#4A90E2">Sees matrix · decides</text>
+        <line x1="360" y1="454" x2="360" y2="470" stroke="#1460CC" stroke-width="1.5" marker-end="url(#arb)"/>
+        <rect x="305" y="472" width="110" height="20" rx="10" fill="#1460CC"/>
+        <text x="360" y="486" text-anchor="middle" font-size="10" font-weight="600" fill="white">Accept → Close</text>
+        <!-- DM -->
+        <rect x="612" y="112" width="144" height="72" rx="10" fill="#F8F9FA" stroke="#DADCE0" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="684" y="136" text-anchor="middle" font-size="11" font-weight="600" fill="#80868B">Disposition Manager</text>
+        <text x="684" y="154" text-anchor="middle" font-size="10" fill="#80868B">Monitors compliance</text>
+        <text x="684" y="170" text-anchor="middle" font-size="10" fill="#80868B">Enforces DM agreement</text>
+        <line x1="612" y1="148" x2="506" y2="58" stroke="#DADCE0" stroke-width="1" stroke-dasharray="3 3"/>
+        <!-- Investor DB -->
+        <rect x="612" y="294" width="144" height="58" rx="10" fill="#F8F9FA" stroke="#DADCE0" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="684" y="318" text-anchor="middle" font-size="11" font-weight="600" fill="#80868B">Investor database</text>
+        <text x="684" y="336" text-anchor="middle" font-size="10" fill="#80868B">Buy boxes · history</text>
+        <line x1="612" y1="323" x2="440" y2="58" stroke="#DADCE0" stroke-width="1" stroke-dasharray="3 3"/>
+      </svg>
+    </div>
+  </div>
+  <!-- Navigation cards -->
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:4px">
+    <label for="tab-seller" style="display:block;background:#E8F0FD;border:1.5px solid #1460CC;border-radius:12px;padding:16px;cursor:pointer;text-align:center;user-select:none">
+      <div style="font-size:13px;font-weight:600;color:#1460CC;margin-bottom:4px">Seller experience →</div>
+      <div style="font-size:11px;color:#0D47A1">4 steps from intake to accepted offer</div>
+    </label>
+    <label for="tab-agent" style="display:block;background:#E8F5E9;border:1.5px solid #2E7D32;border-radius:12px;padding:16px;cursor:pointer;text-align:center;user-select:none">
+      <div style="font-size:13px;font-weight:600;color:#2E7D32;margin-bottom:4px">Agent dashboard →</div>
+      <div style="font-size:11px;color:#1B5E20">Package checklist + incoming offers</div>
+    </label>
+    <label for="tab-investor" style="display:block;background:#FFF8E1;border:1.5px solid #F57F17;border-radius:12px;padding:16px;cursor:pointer;text-align:center;user-select:none">
+      <div style="font-size:13px;font-weight:600;color:#F57F17;margin-bottom:4px">Investor portal →</div>
+      <div style="font-size:11px;color:#E65100">Deal view · offer submission · buy box</div>
+    </label>
+  </div>
+</div>
+
+<!-- ═══ SELLER ════════════════════════════════════════ -->
+<div class="panel" id="t-seller">
+  <div class="subnav">
+    <label for="s1">1 · Home info</label>
+    <label for="s2">2 · Your options</label>
+    <label for="s3">3 · Your offers</label>
+    <label for="s4">4 · Accept</label>
+  </div>
+
+  <!-- Step 1 -->
+  <div class="sstep" id="ss1">
+    <div class="card">
+      <div class="cardh"><div><div class="ct">Tell us about your home</div><div class="cs">Takes 2 minutes — no obligation</div></div><span class="bdg b-bl">Step 1 of 4</span></div>
+      <div class="cardb">
+        <div class="stepr"><div class="stp ac">1</div><div class="stpl"></div><div class="stp pd">2</div><div class="stpl"></div><div class="stp pd">3</div><div class="stpl"></div><div class="stp pd">4</div></div>
+        <div class="alrt"><p><strong>No obligation.</strong> You can walk away at any point. Clever Offers is free to use — we earn only if you close a deal.</p></div>
+        <div class="fg"><label class="fl">Property address</label><div class="fpre">2847 Lakewood Drive, Austin, TX 78704</div></div>
+        <div class="fr">
+          <div class="fg"><label class="fl">Bedrooms</label><div class="fpre">3</div></div>
+          <div class="fg"><label class="fl">Bathrooms</label><div class="fpre">2</div></div>
+        </div>
+        <div class="fg"><label class="fl">Why are you selling?</label><div class="fpre">Relocating for work — need to close quickly</div></div>
+        <div class="fg">
+          <label class="fl">Ideal closing timeline</label>
+          <div class="tprow">
+            <div class="tp on"><div class="tpl">ASAP</div><div class="tps">Under 30 days</div></div>
+            <div class="tp"><div class="tpl">Flexible</div><div class="tps">30–90 days</div></div>
+            <div class="tp"><div class="tpl">Open</div><div class="tps">90+ days</div></div>
+          </div>
+        </div>
+        <label for="s2" class="btnp">See my options →</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 2 — Matrix hero -->
+  <div class="sstep" id="ss2">
+    <div class="card">
+      <div class="cardh"><div><div class="ct">Your selling options — compared</div><div class="cs">Based on your ASAP timeline — best fit highlighted</div></div><span class="bdg b-bl">Step 2 of 4</span></div>
+      <div class="cardb">
+        <div class="stepr"><div class="stp dn">✓</div><div class="stpl dn"></div><div class="stp ac">2</div><div class="stpl"></div><div class="stp pd">3</div><div class="stpl"></div><div class="stp pd">4</div></div>
+        <div class="hsum">
+          <div><div style="font-size:11px;color:#80868B">2847 Lakewood Dr · 3 bed · 2 bath · 1,740 sqft</div><div style="font-size:12px;font-weight:500;margin-top:2px;color:#3C4043">Agent estimated value</div></div>
+          <div style="font-size:24px;font-weight:700;color:#1460CC">$412,000</div>
+        </div>
+        <div class="slbl">All options — side by side</div>
+        <div class="mwrap">
+          <div class="mhead">
+            <div class="mhc">Selling path</div><div class="mhc">Est. price</div><div class="mhc">Timeline</div><div class="mhc">Certainty</div><div class="mhc">Effort</div>
+          </div>
+          <!-- Highlighted row -->
+          <div class="mrow hl">
+            <div class="mc"><div><div class="oname bl">Investor offers</div><div style="display:flex;flex-direction:column;gap:3px;margin-top:5px"><span class="bdg b-bl" style="font-size:10px;width:fit-content">Best for your timeline</span><span class="bdg b-gr" style="font-size:10px;width:fit-content;margin-top:2px">6 offers ready</span></div></div></div>
+            <div class="mc gd"><div><div style="font-size:12px;font-weight:600">$288k–$350k</div><div style="font-size:10px;color:#80868B;margin-top:1px">70–85% of value</div></div></div>
+            <div class="mc gd"><div><div style="font-size:12px;font-weight:600">7–30 days</div><div class="dots"><div class="dot df"></div><div class="dot df"></div><div class="dot df"></div><div class="dot df"></div><div class="dot df"></div></div></div></div>
+            <div class="mc gd"><div><div style="font-size:12px;font-weight:600">High</div><div class="dots"><div class="dot df"></div><div class="dot df"></div><div class="dot df"></div><div class="dot df"></div><div class="dot de"></div></div></div></div>
+            <div class="mc gd"><div><div style="font-size:12px;font-weight:600">Minimal</div><div style="font-size:10px;color:#2E7D32;margin-top:2px">No showings</div></div></div>
+          </div>
+          <div class="mrow">
+            <div class="mc"><div class="oname">7 Day Sold</div></div>
+            <div class="mc"><div><div style="font-size:12px;font-weight:600">$371k–$400k</div><div style="font-size:10px;color:#80868B;margin-top:1px">90–97% of value</div></div></div>
+            <div class="mc"><div><div style="font-size:12px;font-weight:600">7–45 days</div><div class="dots"><div class="dot df"></div><div class="dot df"></div><div class="dot df"></div><div class="dot dp"></div><div class="dot de"></div></div></div></div>
+            <div class="mc"><div><div style="font-size:12px;font-weight:600">Medium</div><div class="dots"><div class="dot df"></div><div class="dot df"></div><div class="dot df"></div><div class="dot de"></div><div class="dot de"></div></div></div></div>
+            <div class="mc"><div style="font-size:12px;font-weight:600">Low</div></div>
+          </div>
+          <div class="mrow">
+            <div class="mc"><div class="oname">Instant cash offer</div></div>
+            <div class="mc"><div><div style="font-size:12px;font-weight:600">$329k–$371k</div><div style="font-size:10px;color:#80868B;margin-top:1px">80–90% minus fee</div></div></div>
+            <div class="mc gd"><div><div style="font-size:12px;font-weight:600">7–30 days</div><div class="dots"><div class="dot df"></div><div class="dot df"></div><div class="dot df"></div><div class="dot df"></div><div class="dot df"></div></div></div></div>
+            <div class="mc gd"><div><div style="font-size:12px;font-weight:600">Highest</div><div class="dots"><div class="dot df"></div><div class="dot df"></div><div class="dot df"></div><div class="dot df"></div><div class="dot df"></div></div></div></div>
+            <div class="mc gd"><div style="font-size:12px;font-weight:600">Minimal</div></div>
+          </div>
+          <div class="mrow">
+            <div class="mc"><div class="oname">Traditional listing</div></div>
+            <div class="mc gd"><div><div style="font-size:12px;font-weight:600">$391k–$412k+</div><div style="font-size:10px;color:#80868B;margin-top:1px">95–100%+ of value</div></div></div>
+            <div class="mc lw"><div><div style="font-size:12px;font-weight:600">45–90 days</div><div class="dots"><div class="dot df"></div><div class="dot de"></div><div class="dot de"></div><div class="dot de"></div><div class="dot de"></div></div></div></div>
+            <div class="mc lw"><div><div style="font-size:12px;font-weight:600">Lower</div><div class="dots"><div class="dot df"></div><div class="dot df"></div><div class="dot de"></div><div class="dot de"></div><div class="dot de"></div></div></div></div>
+            <div class="mc lw"><div style="font-size:12px;font-weight:600">High</div></div>
+          </div>
+        </div>
+        <div style="font-size:10px;color:#80868B;margin-bottom:14px;line-height:1.6">Price ranges based on $412,000 agent estimate. Sources: <a href="https://cleveroffers.com/are-cash-offers-better/" style="color:#1460CC">Clever Offers research</a> · <a href="https://www.homelight.com/blog/cash-offer-for-my-home/" style="color:#1460CC">UC San Diego / Rady School study</a>. No obligation — walk away at any point.</div>
+        <label for="s3" class="btnp">See my investor offers →</label>
+        <label for="s1" class="btns">← Back to home info</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 3 — Offers -->
+  <div class="sstep" id="ss3">
+    <div class="card">
+      <div class="cardh"><div><div class="ct">Your competing investor offers</div><div class="cs">18 vetted investors contacted — 6 offers came back</div></div><span class="bdg b-gr">6 offers</span></div>
+      <div class="cardb">
+        <div class="stepr"><div class="stp dn">✓</div><div class="stpl dn"></div><div class="stp dn">✓</div><div class="stpl dn"></div><div class="stp ac">3</div><div class="stpl"></div><div class="stp pd">4</div></div>
+        <div class="hsum">
+          <div><div style="font-size:11px;color:#80868B">2847 Lakewood Dr · 3 bed · 2 bath · 1,740 sqft</div><div style="font-size:11px;color:#80868B;margin-top:2px">Agent estimate: <strong style="color:#1460CC">$412,000</strong> · Target: close under 30 days</div></div>
+          <span class="bdg b-bl">ASAP timeline</span>
+        </div>
+        <div style="background:#E8F0FD;border:1.5px solid #1460CC;border-radius:10px;padding:11px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px">
+          <div><div style="font-size:11px;font-weight:600;color:#1460CC">Investor offers — best for your ASAP timeline</div><div style="font-size:10px;color:#0D47A1;margin-top:2px">70–85% of value · 7–30 day close · no showings · high certainty</div></div>
+          <label for="s2" style="background:#1460CC;border:none;border-radius:7px;font-size:11px;color:#fff;cursor:pointer;padding:5px 11px;font-weight:500;white-space:nowrap;display:inline-block;user-select:none">See all options</label>
+        </div>
+        <div class="slbl">Ranked by offer value</div>
+        <label for="s4" style="display:block;border:2px solid #1460CC;border-radius:11px;padding:12px 14px;margin-bottom:8px;cursor:pointer;background:#E8F0FD;user-select:none">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div><div style="margin-bottom:5px;display:flex;gap:5px"><span class="bdg b-bl">Highest offer</span><span class="bdg b-gr">Recommended</span></div><div class="oa">$378,500</div><div class="od">Sunbelt Capital Partners · 14-day close · as-is · no repairs</div></div>
+            <div style="text-align:right"><div style="font-size:12px;font-weight:600;color:#2E7D32">91.9% of estimate</div><div style="font-size:11px;color:#2E7D32;margin-top:2px">Funds verified ✓</div><div style="font-size:22px;color:#1460CC;margin-top:3px">›</div></div>
+          </div>
+        </label>
+        <label for="s4" style="display:flex;align-items:center;justify-content:space-between;border:1.5px solid #E8EAED;border-radius:11px;padding:12px 14px;margin-bottom:8px;cursor:pointer;background:#fff;user-select:none">
+          <div><div class="oa">$361,000</div><div class="od">HomeVest Partners · 21-day close · as-is</div></div>
+          <div style="text-align:right"><div style="font-size:11px;color:#80868B">87.6% of estimate</div><div style="font-size:11px;color:#2E7D32;margin-top:2px">Funds verified ✓</div></div>
+        </label>
+        <label for="s4" style="display:flex;align-items:center;justify-content:space-between;border:1.5px solid #E8EAED;border-radius:11px;padding:12px 14px;margin-bottom:8px;cursor:pointer;background:#fff;user-select:none">
+          <div><div class="oa">$344,000</div><div class="od">Apex Acquisitions · 10-day close · flexible</div></div>
+          <div style="text-align:right"><div style="font-size:11px;color:#80868B">83.5% of estimate</div><div style="font-size:11px;color:#2E7D32;margin-top:2px">Funds verified ✓</div></div>
+        </label>
+        <div style="font-size:11px;color:#1460CC;margin:4px 0 16px">+ 3 more offers available</div>
+        <label for="s4" class="btnp">Review top offer →</label>
+        <label for="s2" class="btns">← Back to all options</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 4 — Accept -->
+  <div class="sstep" id="ss4">
+    <div class="card">
+      <div class="cardh"><div><div class="ct">Accept offer from Sunbelt Capital?</div><div class="cs">Your Clever advisor handles everything from here — no more work required</div></div><span class="bdg b-gr">Recommended</span></div>
+      <div class="cardb">
+        <div class="stepr"><div class="stp dn">✓</div><div class="stpl dn"></div><div class="stp dn">✓</div><div class="stpl dn"></div><div class="stp dn">✓</div><div class="stpl dn"></div><div class="stp ac">4</div></div>
+        <div class="sbox">
+          <div class="srow"><span class="sk">Offer price</span><span class="sv">$378,500</span></div>
+          <div class="srow"><span class="sk">Closing costs</span><span class="sv">$0 — buyer covers all</span></div>
+          <div class="srow"><span class="sk">Repairs required</span><span class="sv">None — sold as-is</span></div>
+          <div class="srow"><span class="sk">Clever service fee</span><span class="sv">$0 upfront</span></div>
+          <div class="srow"><span class="sk">Estimated net proceeds</span><span class="sv gr">$378,500</span></div>
+        </div>
+        <div class="slbl">What happens next</div>
+        <div class="tli"><div class="tld" style="background:#2E7D32"></div><div><div class="tlt">Today — accept and e-sign</div><div class="tls">Takes under 5 minutes</div></div></div>
+        <div class="tli"><div class="tld" style="background:#1460CC"></div><div><div class="tlt">Day 3 — inspection</div><div class="tls">Buyer's responsibility — no action needed from you</div></div></div>
+        <div class="tli"><div class="tld" style="background:#1460CC"></div><div><div class="tlt">Day 14 — close and receive funds</div><div class="tls">Wire transfer directly to your account</div></div></div>
+        <label for="s1" class="btnp">Accept offer and e-sign →</label>
+        <label for="s3" class="btns">← Back to all offers</label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ AGENT ══════════════════════════════════════════ -->
+<div class="panel" id="t-agent">
+  <div class="card">
+    <div class="cardh"><div><div class="ct">Agent workspace</div><div class="cs">2847 Lakewood Dr, Austin TX — seller: Jessica M.</div></div><span class="bdg b-am">Offers pending review</span></div>
+    <div class="cardb">
+      <div class="sgrid">
+        <div class="stt"><div class="stv bl">18</div><div class="stl">Investors matched</div></div>
+        <div class="stt"><div class="stv gr">6</div><div class="stl">Offers received</div></div>
+        <div class="stt"><div class="stv gr">$378k</div><div class="stl">Highest offer</div></div>
+      </div>
+      <div class="alrt"><p><strong>Package submitted on-site</strong> — agent completed intake during property visit using the mobile form. Address auto-populated via Attom API. Total completion time: 17 minutes.</p></div>
+      <div class="slbl">Listing package checklist</div>
+      <div class="cklist">
+        <div class="cki"><div class="ckb dn">✓</div><span class="ckl dn">Property details and square footage</span></div>
+        <div class="cki"><div class="ckb dn">✓</div><span class="ckl dn">Photos uploaded (14 of 14)</span></div>
+        <div class="cki"><div class="ckb dn">✓</div><span class="ckl dn">Condition disclosure completed</span></div>
+        <div class="cki"><div class="ckb dn">✓</div><span class="ckl dn">CMA / agent value estimate ($412,000)</span></div>
+        <div class="cki"><div class="ckb dn">✓</div><span class="ckl dn">Seller motivation and timeline noted</span></div>
+        <div class="cki"><div class="ckb em"></div><span class="ckl">HOA documents (optional)</span></div>
+      </div>
+      <div class="g2btn">
+        <label for="tab-seller" style="display:block;background:#1460CC;color:#fff;border-radius:9px;padding:12px 18px;font-size:13px;font-weight:600;cursor:pointer;text-align:center;user-select:none">Present offers to seller</label>
+        <label style="display:block;background:#E8F0FD;color:#1460CC;border:1.5px solid #1460CC;border-radius:9px;padding:11px 18px;font-size:13px;font-weight:500;cursor:pointer;text-align:center;user-select:none">List on MLS instead</label>
+      </div>
+      <div class="slbl">Incoming investor offers — all funds verified</div>
+      <div>
+        <div class="invrow"><div class="inva" style="background:#E8F0FD;color:#1460CC">SC</div><div style="flex:1;margin-left:10px"><div class="invn">Sunbelt Capital Partners</div><div class="invs">14-day close · as-is · no repairs</div></div><div style="text-align:right"><div class="invamt">$378,500</div><span class="bdg b-bl" style="margin-top:5px;display:block">Highest</span></div></div>
+        <div class="invrow"><div class="inva" style="background:#E8F5E9;color:#2E7D32">HV</div><div style="flex:1;margin-left:10px"><div class="invn">HomeVest Partners</div><div class="invs">21-day close · as-is</div></div><div style="text-align:right"><div class="invamt">$361,000</div><span class="bdg b-gy" style="margin-top:5px;display:block">Review</span></div></div>
+        <div class="invrow"><div class="inva" style="background:#FFF8E1;color:#F57F17">AX</div><div style="flex:1;margin-left:10px"><div class="invn">Apex Acquisitions</div><div class="invs">10-day close · flexible</div></div><div style="text-align:right"><div class="invamt">$344,000</div><span class="bdg b-gy" style="margin-top:5px;display:block">Review</span></div></div>
+        <div class="invrow"><div class="inva" style="background:#F1F3F4;color:#80868B">RV</div><div style="flex:1;margin-left:10px"><div class="invn">River City RE Fund</div><div class="invs">18-day close · minor repairs accepted</div></div><div style="text-align:right"><div class="invamt">$332,000</div><span class="bdg b-gy" style="margin-top:5px;display:block">Review</span></div></div>
+      </div>
+      <div style="margin-top:12px"><label style="background:#E8F0FD;color:#1460CC;border:1px solid #1460CC;border-radius:8px;padding:6px 14px;font-size:11px;font-weight:500;cursor:pointer;user-select:none">+ 2 more offers</label></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ INVESTOR ═══════════════════════════════════════ -->
+<div class="panel" id="t-investor">
+  <div class="subnav">
+    <label for="i1">New deal</label>
+    <label for="i2">Submit offer</label>
+    <label for="i3">Buy box settings</label>
+  </div>
+
+  <!-- Deal view -->
+  <div class="istep" id="is1">
+    <div class="card">
+      <div class="cardh"><div><div class="ct">New deal matching your buy box</div><div class="cs">Sunbelt Capital Partners · Austin MSA</div></div><span class="bdg b-gr">97% match</span></div>
+      <div class="cardb">
+        <div class="alrt"><p><strong>Disposition Manager agreement active.</strong> All inquiries must be conducted through your Clever Offers Disposition Manager. Direct seller contact is prohibited and subject to financial penalty per your signed agreement.</p></div>
+        <div style="background:#F8F9FA;border-radius:11px;padding:14px 16px;margin-bottom:16px;border:1px solid #E8EAED">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+            <div><div style="font-size:10px;color:#80868B">Address</div><div style="font-size:12px;font-weight:500;margin-top:2px">2847 Lakewood Dr, Austin TX</div></div>
+            <div><div style="font-size:10px;color:#80868B">Agent estimate</div><div style="font-size:16px;font-weight:700;color:#2E7D32;margin-top:2px">$412,000</div></div>
+            <div><div style="font-size:10px;color:#80868B">Property type</div><div style="font-size:12px;margin-top:2px">SFR · 3 bed · 2 bath · 1,740 sqft</div></div>
+            <div><div style="font-size:10px;color:#80868B">Condition</div><div style="font-size:12px;margin-top:2px">Good — no repairs flagged</div></div>
+            <div><div style="font-size:10px;color:#80868B">Seller timeline</div><div style="font-size:12px;margin-top:2px">Under 30 days</div></div>
+            <div><div style="font-size:10px;color:#80868B">Motivation</div><div style="font-size:12px;margin-top:2px">Relocation</div></div>
+          </div>
+          <div class="slbl" style="margin-top:4px">Property photos</div>
+          <div class="prow"><div class="pth">Front</div><div class="pth">Kitchen</div><div class="pth">Living</div><div class="pth">Primary</div><div class="pmo">+10</div></div>
+        </div>
+        <div class="slbl">Why this matches your buy box</div>
+        <div class="mr"><div class="mlbl"><span>Geography — Austin MSA</span><span style="font-weight:600;color:#2E7D32">100%</span></div><div class="mtrk"><div class="mfil" style="width:100%"></div></div></div>
+        <div class="mr"><div class="mlbl"><span>Price range — $250k–$450k</span><span style="font-weight:600;color:#2E7D32">100%</span></div><div class="mtrk"><div class="mfil" style="width:100%"></div></div></div>
+        <div class="mr"><div class="mlbl"><span>Property type — SFR only</span><span style="font-weight:600;color:#2E7D32">100%</span></div><div class="mtrk"><div class="mfil" style="width:100%"></div></div></div>
+        <div class="mr"><div class="mlbl"><span>Condition — good or better preferred</span><span style="font-weight:600;color:#1460CC">90%</span></div><div class="mtrk"><div class="mfil" style="width:90%;background:#1460CC"></div></div></div>
+        <div class="slbl">Your active buy box</div>
+        <div style="margin-bottom:16px"><span class="bbtag">Austin MSA</span><span class="bbtag">San Antonio MSA</span><span class="bbtag">SFR only</span><span class="bbtag">$200k–$500k</span><span class="bbtag">Good condition+</span><span class="bbtag">14-day close preferred</span><span class="bbtag">No flood zone</span></div>
+        <div style="background:#E8F5E9;border-radius:10px;padding:12px 14px;margin-bottom:16px;border:1px solid #C8E6C9">
+          <div style="font-size:12px;font-weight:600;color:#2E7D32;margin-bottom:4px">Your savings vs. traditional sourcing</div>
+          <div style="font-size:11px;color:#3C4043;line-height:1.6">Traditional deal acquisition costs $11,000–$28,000 (direct mail + wholesaler fees). Clever charges only at close. <strong>Estimated savings on this deal: $5,750–$22,750</strong></div>
+        </div>
+        <div class="g2btn">
+          <label for="i2" style="display:block;background:#1460CC;color:#fff;border-radius:9px;padding:12px 18px;font-size:13px;font-weight:600;cursor:pointer;text-align:center;user-select:none">Submit an offer →</label>
+          <label style="display:block;background:#E8EAED;color:#3C4043;border:1.5px solid #DADCE0;border-radius:9px;padding:11px 18px;font-size:13px;font-weight:500;cursor:pointer;text-align:center;user-select:none">Pass on this deal</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Submit offer -->
+  <div class="istep" id="is2">
+    <div class="card">
+      <div class="cardh"><div><div class="ct">Submit your offer</div><div class="cs">2847 Lakewood Dr · Agent estimate: $412,000</div></div></div>
+      <div class="cardb">
+        <div class="fg"><label class="fl">Your offer price</label><div style="background:#F8F9FA;border:1.5px solid #E8EAED;border-radius:9px;padding:10px 13px;font-size:18px;font-weight:700;color:#202124">$378,500</div></div>
+        <div class="fr">
+          <div class="fg"><label class="fl">Closing timeline</label><div class="fpre">14 days</div></div>
+          <div class="fg"><label class="fl">Earnest money</label><div class="fpre">$5,000</div></div>
+        </div>
+        <div class="fg"><label class="fl">Contingencies</label><div class="fpre">None — cash, as-is, no inspection contingency</div></div>
+        <div class="fg">
+          <label class="fl">Proof of funds</label>
+          <div style="border:1.5px dashed #DADCE0;border-radius:9px;padding:16px;text-align:center;background:#F8F9FA">
+            <div style="font-size:12px;font-weight:600;color:#1460CC">bank_statement_jan2026.pdf</div>
+            <div style="font-size:11px;color:#80868B;margin-top:3px">Uploaded · pending Disposition Manager review</div>
+          </div>
+        </div>
+        <div class="fg"><label class="fl">Notes to Disposition Manager (optional)</label><div class="fpre" style="color:#3C4043">Flexible on close date if needed — cash buyer, no contingencies</div></div>
+        <div class="alrt"><p>By submitting this offer, you confirm all discussions will be conducted exclusively through your Clever Offers Disposition Manager. Unauthorized seller contact is subject to penalty per your signed agreement.</p></div>
+        <label for="i1" class="btnp">Submit offer →</label>
+        <label for="i1" class="btns">← Cancel</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Buy box settings -->
+  <div class="istep" id="is3">
+    <div class="card">
+      <div class="cardh"><div><div class="ct">Your buy box settings</div><div class="cs">Configure your deal criteria — changes take effect immediately</div></div><span class="bdg b-gr">Active</span></div>
+      <div class="cardb">
+        <div class="alrt"><p>Deals are matched and delivered automatically when a listing fits your criteria. Update your buy box anytime — no need to contact anyone.</p></div>
+        <div class="fg"><label class="fl">Target markets</label><div style="display:flex;flex-wrap:wrap;gap:5px"><span class="bbtag" style="background:#E8F0FD;color:#1460CC">Austin MSA ✕</span><span class="bbtag" style="background:#E8F0FD;color:#1460CC">San Antonio MSA ✕</span><span class="bbtag" style="border:1px dashed #DADCE0;cursor:pointer">+ Add market</span></div></div>
+        <div class="fr">
+          <div class="fg"><label class="fl">Min price</label><div style="background:#F8F9FA;border:1.5px solid #E8EAED;border-radius:8px;padding:9px 12px;font-size:14px;font-weight:700">$200,000</div></div>
+          <div class="fg"><label class="fl">Max price</label><div style="background:#F8F9FA;border:1.5px solid #E8EAED;border-radius:8px;padding:9px 12px;font-size:14px;font-weight:700">$500,000</div></div>
+        </div>
+        <div class="fg"><label class="fl">Property types</label><div style="display:flex;flex-wrap:wrap;gap:5px"><span class="bbtag" style="background:#E8F0FD;color:#1460CC">SFR ✕</span><span class="bbtag" style="border:1px dashed #DADCE0;cursor:pointer">+ Add type</span></div></div>
+        <div class="fg"><label class="fl">Minimum condition</label><div class="fpre" style="color:#3C4043">Good or better — no major repairs</div></div>
+        <div class="fg"><label class="fl">Preferred close timeline</label><div class="fpre" style="color:#3C4043">14 days preferred — flexible to 30</div></div>
+        <div class="fg"><label class="fl">Flood zone exclusion</label><div class="fpre" style="color:#3C4043">Excluded from all deals</div></div>
+        <div style="background:#F8F9FA;border-radius:10px;padding:12px 14px;margin-bottom:16px;border:1px solid #E8EAED">
+          <div style="font-size:12px;font-weight:600;color:#3C4043;margin-bottom:4px">Proof of funds</div>
+          <div style="font-size:11px;color:#80868B;line-height:1.5">Verified at offer submission only — not required to browse or receive deals. Zero friction to join and explore.</div>
+          <div style="font-size:11px;color:#2E7D32;margin-top:4px;font-weight:500">bank_statement_jan2026.pdf on file ✓</div>
+        </div>
+        <label for="i1" class="btnp">Save buy box settings</label>
+        <label for="i1" class="btns">← Back to deal</label>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end .wrap -->
+
+</body>
+</html>
